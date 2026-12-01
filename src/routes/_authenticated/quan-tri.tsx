@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,17 +10,31 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  buildHtml, extractBase, fetchOriginal, DATASETS, FIELD_LABELS, PHOTO_FIELD,
+  buildHtml, fetchOriginal, DATASETS, FIELD_LABELS, PHOTO_FIELD,
   listPageImages, IMAGE_BUCKET,
-  type DatasetId, type Row, type SiteData, type ImageEdit,
+  type DatasetId, type Row, type ImageEdit,
 } from "@/lib/site-content";
+import { adminQuery, type Work } from "@/lib/admin-content";
 
 export const Route = createFileRoute("/_authenticated/quan-tri")({
   head: () => ({ meta: [{ title: "Quản trị – Thịnh Gia" }, { name: "description", content: "Quản lý tộc nhân, hình ảnh và nội dung website Thịnh Gia." }, { property: "og:title", content: "Quản trị – Thịnh Gia" }, { property: "og:description", content: "Quản lý tộc nhân, hình ảnh và nội dung website Thịnh Gia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
+  loader: ({ context }) => context.queryClient.ensureQueryData({ ...adminQuery, revalidateIfStale: true }),
+  pendingMs: 0,
+  pendingComponent: AdminLoading,
+  errorComponent: AdminLoadError,
+  notFoundComponent: () => <div className="p-10 text-center">Không tìm thấy trang quản trị.</div>,
   component: Admin,
 });
 
-type Work = { D: Record<string, unknown>; N: Row[]; texts: Record<string, string>; images: Record<string, ImageEdit> };
+function AdminLoading() {
+  return <div role="status" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground"><div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-rose/30 border-t-brand-rose motion-reduce:animate-none" />Đang tải trang quản trị…</div>;
+}
+
+function AdminLoadError() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  return <div role="alert" className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-foreground"><p>Không tải được trang quản trị. Vui lòng thử lại.</p><Button onClick={async () => { qc.removeQueries({ queryKey: adminQuery.queryKey }); await router.invalidate(); }}>Thử lại</Button></div>;
+}
 
 function getRows(w: Work, id: DatasetId): Row[] {
   if (id === "N") return w.N;
@@ -34,31 +48,15 @@ function setRows(w: Work, id: DatasetId, rows: Row[]): Work {
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  const [email, setEmail] = useState("");
-  const [original, setOriginal] = useState("");
-  const [base, setBase] = useState<Work | null>(null);
-  const [work, setWork] = useState<Work | null>(null);
+  const { data: loaded } = useSuspenseQuery(adminQuery);
+  const { isAdmin, email, base } = loaded;
+  const [work, setWork] = useState<Work>(loaded.work);
   const [saving, setSaving] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
 
   useEffect(() => {
-    (async () => {
-      const [{ data: sess }, { data: roles }, html, res] = await Promise.all([
-        supabase.auth.getSession(),
-        supabase.from("user_roles").select("role").eq("role", "admin"),
-        fetchOriginal(),
-        supabase.from("site_content").select("data").eq("id", "main").maybeSingle(),
-      ]);
-      setEmail(sess.session?.user.email ?? "");
-      setIsAdmin(!!roles?.length);
-      const b = extractBase(html);
-      const saved = (res.data?.data ?? {}) as SiteData;
-      setOriginal(html);
-      setBase({ ...b, texts: {}, images: {} });
-      setWork({ D: saved.D ?? b.D, N: saved.N ?? b.N, texts: saved.texts ?? {}, images: saved.images ?? {} });
-    })();
-  }, []);
+    setWork(loaded.work);
+  }, [loaded.work]);
 
   async function save(next: Work) {
     setSaving(true);
@@ -67,6 +65,7 @@ function Admin() {
     setSaving(false);
     if (error) { toast.error("Không lưu được, vui lòng thử lại."); return false; }
     setWork(next);
+    qc.setQueryData(adminQuery.queryKey, { ...loaded, work: next });
     toast.success("Đã lưu. Trang chính đã cập nhật.");
     return true;
   }
@@ -80,7 +79,6 @@ function Admin() {
   if (isAdmin === false) return (
     <div className="p-10 text-center">Tài khoản này không có quyền quản trị. <Button variant="link" onClick={signOut}>Đăng xuất</Button></div>
   );
-  if (!work || !base || isAdmin === null) return <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background text-muted-foreground"><div className="h-8 w-8 animate-spin rounded-full border-4 border-brand-rose/30 border-t-brand-rose" />Đang tải trang quản trị…</div>;
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -102,8 +100,8 @@ function Admin() {
             <TabsTrigger value="other" className={TAB_CLS}>Khác</TabsTrigger>
           </TabsList>
           <TabsContent value="members"><Members work={work} save={save} saving={saving} /></TabsContent>
-          <TabsContent value="images"><Images original={original} work={work} save={save} saving={saving} /></TabsContent>
-          <TabsContent value="text"><TextEditor original={original} work={work} save={save} saving={saving} /></TabsContent>
+          <TabsContent value="images"><OriginalTab>{(original) => <Images original={original} work={work} save={save} saving={saving} />}</OriginalTab></TabsContent>
+          <TabsContent value="text"><OriginalTab>{(original) => <TextEditor original={original} work={work} save={save} saving={saving} />}</OriginalTab></TabsContent>
           <TabsContent value="other"><Other work={work} base={base} save={save} saving={saving} /></TabsContent>
         </Tabs>
       </main>
@@ -113,6 +111,22 @@ function Admin() {
 }
 
 type SaveProps = { work: Work; save: (w: Work) => Promise<boolean>; saving: boolean };
+
+// The 7.7MB page is only needed for image/text editing, never for the initial member view.
+function OriginalTab({ children }: { children: (original: string) => React.ReactNode }) {
+  const [original, setOriginal] = useState("");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+    fetchOriginal().then((html) => { if (active) setOriginal(html); }).catch(() => { if (active) setFailed(true); });
+    return () => { active = false; };
+  }, [attempt]);
+  if (failed) return <div role="alert" className="flex items-center gap-3 py-6 text-muted-foreground">Không tải được nội dung trang.<Button variant="outline" onClick={() => setAttempt((n) => n + 1)}>Thử lại</Button></div>;
+  if (!original) return <p role="status" className="py-6 text-muted-foreground">Đang tải nội dung trang…</p>;
+  return children(original);
+}
 
 // Active tab mirrors the site's own tabs: rose fill, white text.
 const TAB_CLS = "data-[state=active]:bg-brand-rose data-[state=active]:text-white data-[state=active]:shadow-none";

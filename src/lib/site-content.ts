@@ -107,8 +107,8 @@ export function buildHtml(original: string, data: SiteData, opts: { entry?: "log
   const map = Object.entries(texts).filter(([k]) => k.length >= 2).sort((a, b) => b[0].length - a[0].length);
   if (data.D || map.length) {
     const base = data.D && data.N ? null : extractBase(original);
-    html = replaceJson(html, D_START, D_END, applyTexts(data.D ?? base!.D, map));
-    html = replaceJson(html, N_START, N_END, applyTexts(data.N ?? base!.N, map));
+    html = replaceJson(html, D_START, D_END, applyTexts(data.D ?? base?.D ?? {}, map));
+    html = replaceJson(html, N_START, N_END, applyTexts(data.N ?? base?.N ?? [], map));
   } else if (data.N) html = replaceJson(html, N_START, N_END, data.N);
   const photos = collectPhotos(data, opts.urls ?? {}, map);
   const entry = PAGE_CSS + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
@@ -157,7 +157,10 @@ const MOBILE_NAV_CSS = `<style>@media(max-width:640px){nav{flex-wrap:nowrap!impo
 // Fetched once per visit and shared by the home page and admin (the file is ~7.7MB).
 let originalP: Promise<string> | null = null;
 export function fetchOriginal() {
-  if (!originalP) originalP = fetch(BASE_URL).then((r) => r.text()).catch((e) => { originalP = null; throw e; });
+  if (!originalP) originalP = fetch(BASE_URL).then((r) => {
+    if (!r.ok) throw new Error("Không tải được trang gốc.");
+    return r.text();
+  }).catch((e) => { originalP = null; throw e; });
   return originalP;
 }
 
