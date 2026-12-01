@@ -65,6 +65,8 @@ const DEFAULT_TEXTS: Record<string, string> = {
   "第一章 · GIA TỘC": "· GIA TỘC ·",
   "第三章 · THẾ ĐIỂN": "· THẾ ĐIỂN ·",
   "第四章 · THẾ ĐIỂN": "· THẾ ĐIỂN ·",
+  // Both member lists: the column is called "Chức vụ" (owner asked to drop "thông tin").
+  "Chức vụ / thông tin": "Chức vụ",
 };
 
 // Small sign-in / admin entry added at the page footer (outside the original file).
@@ -111,7 +113,7 @@ export function buildHtml(original: string, data: SiteData, opts: { entry?: "log
     html = replaceJson(html, N_START, N_END, applyTexts(data.N ?? base?.N ?? [], map));
   } else if (data.N) html = replaceJson(html, N_START, N_END, data.N);
   const photos = collectPhotos(data, opts.urls ?? {}, map);
-  const entry = PAGE_CSS + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
+  const entry = PAGE_CSS + MEMBER_TABLE_CSS + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
   const script = MOBILE_NAV_CSS + entry + "<script>" + TEXT_SCRIPT.replace("__MAP__", () => toScriptJson(texts)) + "</script>";
   const i = html.lastIndexOf("</body>");
   return i < 0 ? html + script : html.slice(0, i) + script + html.slice(i);
@@ -153,6 +155,16 @@ footer::before{height:36px!important;bottom:calc(100% - 1px)!important;opacity:1
 
 // Compact, balanced top menu on phones (overrides only; original file untouched).
 const MOBILE_NAV_CSS = `<style>@media(max-width:640px){nav{flex-wrap:nowrap!important;width:calc(100vw - 20px)!important;max-width:420px!important;margin-top:-18px!important;padding:3px!important;gap:2px!important;border-width:1px!important;border-radius:999px!important;box-shadow:0 3px 10px #26365f22!important}nav a{flex:1 1 0;min-width:0;white-space:nowrap!important;text-align:center;font-size:11.5px!important;letter-spacing:.03em!important;padding:6px 4px!important;line-height:1.2;border-radius:999px!important}nav .nx{display:none!important}}@media(max-width:360px){nav a{font-size:10.5px!important;letter-spacing:0!important;padding:6px 2px!important}}</style>`;
+
+// Member lists (both seasons): even column widths so long text stops stacking into tall rows.
+const MEMBER_TABLE_CSS = `<style>
+.tbl.tg-m1,.tbl.tg-m2{table-layout:fixed}
+.tbl.tg-m1 th,.tbl.tg-m2 th{white-space:normal;font-size:11px;letter-spacing:.03em;line-height:1.3;padding:7px 7px}
+.tbl.tg-m1 td,.tbl.tg-m2 td{font-size:13px;padding:6px 7px;overflow-wrap:anywhere}
+.tbl.tg-m1 th:nth-child(1){width:9%}.tbl.tg-m1 th:nth-child(2){width:8.5%}.tbl.tg-m1 th:nth-child(3){width:9%}.tbl.tg-m1 th:nth-child(4){width:4.5%}.tbl.tg-m1 th:nth-child(5){width:5%}.tbl.tg-m1 th:nth-child(6){width:5.5%}.tbl.tg-m1 th:nth-child(7){width:6.5%}.tbl.tg-m1 th:nth-child(8){width:6.5%}.tbl.tg-m1 th:nth-child(9){width:8.5%}.tbl.tg-m1 th:nth-child(10){width:7%}.tbl.tg-m1 th:nth-child(11){width:11.5%}.tbl.tg-m1 th:nth-child(12){width:18.5%}
+.tbl.tg-m2 th:nth-child(1){width:11%}.tbl.tg-m2 th:nth-child(2){width:10%}.tbl.tg-m2 th:nth-child(3){width:10%}.tbl.tg-m2 th:nth-child(4){width:4.5%}.tbl.tg-m2 th:nth-child(5){width:14.5%}.tbl.tg-m2 th:nth-child(6){width:6%}.tbl.tg-m2 th:nth-child(7){width:7.5%}.tbl.tg-m2 th:nth-child(8){width:8.5%}.tbl.tg-m2 th:nth-child(9){width:5%}.tbl.tg-m2 th:nth-child(10){width:23%}
+</style>
+<script>(function(){var a=document.querySelector('tbody#m1t'),b=document.querySelector('tbody#m2t');if(a&&a.closest('table'))a.closest('table').classList.add('tg-m1');if(b&&b.closest('table'))b.closest('table').classList.add('tg-m2')})();</script>`;
 
 // Fetched once per visit and shared by the home page and admin (the file is ~7.7MB).
 let originalP: Promise<string> | null = null;
