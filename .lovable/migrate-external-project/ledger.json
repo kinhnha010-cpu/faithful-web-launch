@@ -1,0 +1,4 @@
+[{"capability":"code","source":"zip","outcome":"migrate","status":"verified","next_action":null},
+{"capability":"schema","source":"drizzle migrations","outcome":"migrate","status":"verified","next_action":null},
+{"capability":"records","source":"site_content edits","outcome":"migrate","status":"pending","next_action":"user exports site_content row + site-images files or skips"},
+{"capability":"auth/admin","source":"user_roles","outcome":"migrate","status":"pending","next_action":"create admin user and grant admin role"}]
