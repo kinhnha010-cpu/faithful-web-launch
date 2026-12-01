@@ -8,6 +8,13 @@
       "when": 1796106851195,
       "tag": "0000_admin_and_site_content",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796107016020,
+      "tag": "0001_grant_owner_admin",
+      "breakpoints": true
     }
   ]
 }
