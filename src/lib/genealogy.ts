@@ -163,6 +163,7 @@ export function genealogyScript(model: Genealogy) {
 #gia-pha .tg-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-size:12px;margin-bottom:16px;color:var(--tg-tree-muted)}
 #gia-pha .tg-toolbar{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;font-size:12px}#gia-pha .tg-expand{padding:6px 12px;border:1px solid var(--tg-tree-accent);border-radius:4px;color:var(--tg-tree-accent);background:var(--cream);font-family:var(--font-ui)}
 #gia-pha.tg-full{position:fixed;inset:0;z-index:999999;max-width:none;width:100%;height:100%;margin:0;overflow:auto;background:var(--cream);padding:16px;box-sizing:border-box}
+#detail.show{z-index:1000001!important}#dback{z-index:1000000!important}
 @media(max-width:640px){#gia-pha .tg-family{padding:14px 6px}#gia-pha .tg-node{padding:6px 2px}#gia-pha .tg-node b{font-size:10px}#gia-pha .tg-node span{font-size:9px}#gia-pha .tg-headings{gap:4px;font-size:9px}#gia-pha .tg-pending ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style><script>(function(){var model=${json},sec=document.getElementById('gia-pha'),intro=document.getElementById('gioi-thieu');if(!sec||!intro)return;
 function el(tag,c,text){var e=document.createElement(tag);if(c)e.className=c;if(text)e.textContent=text;return e}
