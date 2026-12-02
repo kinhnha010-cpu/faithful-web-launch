@@ -3,3 +3,6 @@
 - [x] Gộp cây gia phả dưới bảng giới thiệu, hiển thị tất cả nhánh không kéo ngang.
 - [x] Kiểm thử quan hệ, kiểm tra trên máy tính và điện thoại; giữ nguyên HTML gốc.
 - [ ] Nối quan hệ cha mẹ Nhị phòng và Tam phòng mùa 2 — chờ chủ web cung cấp tên, hiện giữ nhóm riêng không suy đoán.
+- [ ] Đổi cây sang bố cục trái–phải theo ảnh mẫu, trên nền giấy giống bảng giới thiệu.
+- [ ] Thêm tab Gia phả cho quản trị: thêm, sửa, xóa, chuyển cha mẹ và thứ tự nhánh; lưu trên Cloud.
+- [ ] Kiểm thử chỉnh sửa và kiểm tra cây trên máy tính, điện thoại.

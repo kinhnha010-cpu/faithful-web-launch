@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { ImageEdit, Row, SiteData } from "@/lib/site-content";
 
-export type Work = { D: Record<string, unknown>; N: Row[]; texts: Record<string, string>; images: Record<string, ImageEdit> };
+export type Work = { D: Record<string, unknown>; N: Row[]; texts: Record<string, string>; images: Record<string, ImageEdit>; genealogy?: NonNullable<SiteData["genealogy"]> };
 
 // Shared by the auth gate and page loader: one request while authentication is checked.
 export const adminQuery = queryOptions({
@@ -25,7 +25,7 @@ export const adminQuery = queryOptions({
       email: session.data.session?.user.email ?? "",
       isAdmin: !!roles.data?.length,
       base: { ...base, texts: {}, images: {} } as Work,
-      work: { D: data.D ?? base.D, N: data.N ?? base.N, texts: data.texts ?? {}, images: data.images ?? {} } as Work,
+      work: { D: data.D ?? base.D, N: data.N ?? base.N, texts: data.texts ?? {}, images: data.images ?? {}, ...(data.genealogy ? { genealogy: data.genealogy } : {}) } as Work,
     };
   },
 });

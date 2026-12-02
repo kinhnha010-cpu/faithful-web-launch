@@ -1,4 +1,5 @@
 import { createGenealogy, genealogyScript } from "./genealogy";
+import type { FamilyEntry } from "./genealogy-schema";
 
 // Builds the displayed page from the untouched original HTML plus the admin's saved edits.
 export type Row = Record<string, string>;
@@ -6,6 +7,7 @@ export type SiteData = {
   D?: Record<string, unknown> | null;
   N?: Row[] | null;
   texts?: Record<string, string>;
+  genealogy?: FamilyEntry[];
   // Keyed by the image's position among the page's <img> tags; values are storage paths.
   images?: Record<string, ImageEdit>;
 };
@@ -116,7 +118,7 @@ export function buildHtml(original: string, data: SiteData, opts: { entry?: "log
   } else if (data.N) html = replaceJson(html, N_START, N_END, data.N);
   const photos = collectPhotos(data, opts.urls ?? {}, map);
   const base = data.D && data.N ? null : extractBase(original);
-  const genealogy = createGenealogy({ D: data.D ?? base?.D ?? {}, N: data.N ?? base?.N ?? [] });
+  const genealogy = createGenealogy({ ...data, D: data.D ?? base?.D ?? {}, N: data.N ?? base?.N ?? [] });
   const entry = PAGE_CSS + MEMBER_TABLE_CSS + genealogyScript(applyTexts(genealogy, map)) + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
   const script = MOBILE_NAV_CSS + entry + "<script>" + TEXT_SCRIPT.replace("__MAP__", () => toScriptJson(texts)) + "</script>";
   const i = html.lastIndexOf("</body>");

@@ -15,6 +15,7 @@ import {
   type DatasetId, type Row, type ImageEdit,
 } from "@/lib/site-content";
 import { adminQuery, type Work } from "@/lib/admin-content";
+import { GenealogyEditor } from "@/components/genealogy-editor";
 
 export const Route = createFileRoute("/_authenticated/quan-tri")({
   head: () => ({ meta: [{ title: "Quản trị – Thịnh Gia" }, { name: "description", content: "Quản lý tộc nhân, hình ảnh và nội dung website Thịnh Gia." }, { property: "og:title", content: "Quản trị – Thịnh Gia" }, { property: "og:description", content: "Quản lý tộc nhân, hình ảnh và nội dung website Thịnh Gia." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex" }] }),
@@ -95,11 +96,16 @@ function Admin() {
         <Tabs defaultValue="members">
           <TabsList className="flex h-auto w-full justify-start gap-1 overflow-x-auto sm:w-auto">
             <TabsTrigger value="members" className={TAB_CLS}>Tộc nhân</TabsTrigger>
+            <TabsTrigger value="genealogy" className={TAB_CLS}>Gia phả</TabsTrigger>
             <TabsTrigger value="images" className={TAB_CLS}>Hình ảnh</TabsTrigger>
             <TabsTrigger value="text" className={TAB_CLS}>Sửa chữ trên trang</TabsTrigger>
             <TabsTrigger value="other" className={TAB_CLS}>Khác</TabsTrigger>
           </TabsList>
           <TabsContent value="members"><Members work={work} save={save} saving={saving} /></TabsContent>
+          <TabsContent value="genealogy"><GenealogyEditor work={work} onSaved={(genealogy) => {
+            const next = { ...work, genealogy }; setWork(next);
+            qc.setQueryData(adminQuery.queryKey, { ...loaded, work: next });
+          }} /></TabsContent>
           <TabsContent value="images"><OriginalTab>{(original) => <Images original={original} work={work} save={save} saving={saving} />}</OriginalTab></TabsContent>
           <TabsContent value="text"><OriginalTab>{(original) => <TextEditor original={original} work={work} save={save} saving={saving} />}</OriginalTab></TabsContent>
           <TabsContent value="other"><Other work={work} base={base} save={save} saving={saving} /></TabsContent>
