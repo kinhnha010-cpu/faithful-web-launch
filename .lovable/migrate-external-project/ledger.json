@@ -1,4 +1,6 @@
 [{"capability":"code","source":"zip","outcome":"migrate","status":"verified","next_action":null},
 {"capability":"schema","source":"drizzle migrations","outcome":"migrate","status":"verified","next_action":null},
 {"capability":"records","source":"site_content edits","outcome":"migrate","status":"pending","next_action":"user exports site_content row + site-images files or skips"},
-{"capability":"auth/admin","source":"user_roles","outcome":"migrate","status":"pending","next_action":"create admin user and grant admin role"}]
+{"capability":"auth/admin","source":"user_roles","outcome":"migrate","status":"pending","next_action":"create admin user and grant admin role"},
+{"capability":"merged genealogy layout","source":"Đ345/Đ456 Nhân gia HTML and season 7/8 award images","outcome":"reference only; preserve original HTML and Cloud edits","status":"verified","next_action":null},
+{"capability":"missing genealogy parents","source":"Đ456 has unnamed Nhị/Tam room heads; owner confirmed Từ Thạch as adopted son of Hoành/Nguyên Anh","outcome":"Từ Thạch linked as adopted son; Nhị/Tam rooms displayed as unlinked groups","status":"pending","next_action":"owner supplies missing parent names for season 2 Nhị/Tam rooms"}]

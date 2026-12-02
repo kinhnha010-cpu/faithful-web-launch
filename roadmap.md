@@ -1,0 +1,5 @@
+- [x] Đối chiếu bảng nhân gia hai mùa và hình mùa 7, mùa 8.
+- [x] Đặt Thịnh Nguyên Từ Thạch là nghĩa công tử trong nhánh Thịnh Hoành và Hầu Nguyên Anh theo xác nhận của chủ web.
+- [x] Gộp cây gia phả dưới bảng giới thiệu, hiển thị tất cả nhánh không kéo ngang.
+- [x] Kiểm thử quan hệ, kiểm tra trên máy tính và điện thoại; giữ nguyên HTML gốc.
+- [ ] Nối quan hệ cha mẹ Nhị phòng và Tam phòng mùa 2 — chờ chủ web cung cấp tên, hiện giữ nhóm riêng không suy đoán.

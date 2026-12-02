@@ -1,3 +1,5 @@
+import { createGenealogy, genealogyScript } from "./genealogy";
+
 // Builds the displayed page from the untouched original HTML plus the admin's saved edits.
 export type Row = Record<string, string>;
 export type SiteData = {
@@ -113,7 +115,9 @@ export function buildHtml(original: string, data: SiteData, opts: { entry?: "log
     html = replaceJson(html, N_START, N_END, applyTexts(data.N ?? base?.N ?? [], map));
   } else if (data.N) html = replaceJson(html, N_START, N_END, data.N);
   const photos = collectPhotos(data, opts.urls ?? {}, map);
-  const entry = PAGE_CSS + MEMBER_TABLE_CSS + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
+  const base = data.D && data.N ? null : extractBase(original);
+  const genealogy = createGenealogy({ D: data.D ?? base?.D ?? {}, N: data.N ?? base?.N ?? [] });
+  const entry = PAGE_CSS + MEMBER_TABLE_CSS + genealogyScript(applyTexts(genealogy, map)) + (Object.keys(photos).length ? photoScript(photos) : "") + (opts.entry ? loginScript(opts.entry) : "") + (data.images ? imageScript(data.images, opts.urls ?? {}) : "");
   const script = MOBILE_NAV_CSS + entry + "<script>" + TEXT_SCRIPT.replace("__MAP__", () => toScriptJson(texts)) + "</script>";
   const i = html.lastIndexOf("</body>");
   return i < 0 ? html + script : html.slice(0, i) + script + html.slice(i);
